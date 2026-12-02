@@ -1,9 +1,7 @@
 import NoteCard from "./NoteCard.jsx"
-<<<<<<< HEAD
-import { useState, useEffect, useRef, useMemo } from 'react'
-=======
+
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
->>>>>>> 1a1f62f (perf: skip rerendering unchanged note cards)
+
 
 const startingNotes = [
   {
