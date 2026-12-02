@@ -18,6 +18,9 @@ const startingNotes = [
 
 function Notes() {
 
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+
     const [notes, setNotes] = useState([])
 
     const [form, setForm] = useState(() => {
@@ -30,13 +33,31 @@ function Notes() {
     const titleRef = useRef(null)
 
     useEffect(() => {
+        let ignore = false
+
         async function loadNotes() {
+            try {
             const res = await fetch(API_URL + '/notes')
+
+            if (!res.ok) {
+                throw new Error('The server answered ' + res.status)
+            }
+
             const data = await res.json()
-            setNotes(data)
+
+            if (!ignore) setNotes(data)
+            } catch (err) {
+            if (!ignore) setError(err.message)
+            }
+
+            if (!ignore) setLoading(false)
         }
 
         loadNotes()
+
+        return () => {
+            ignore = true
+        }
     }, [])
 
     
@@ -141,7 +162,17 @@ function Notes() {
 
       <section className="px-12 py-11">
         <h2 className="mb-6 text-3xl">All notes</h2>
-        
+        {loading && (
+            <p className="text-lg text-[#949494]">Loading notes...</p>
+        )}
+        {error && (
+            <p className="text-lg text-[#b83f45]">{error}</p>
+        )}
+
+        {!loading && !error && visibleNotes.length === 0 && (
+            <p className="text-lg text-[#949494]">No notes found</p>
+        )}
+
         <ul className="grid grid-cols-3 items-start gap-5">
             {visibleNotes.map((note) => (
                 <li
@@ -158,9 +189,7 @@ function Notes() {
             ))}
         </ul>
 
-        {visibleNotes.length === 0 && (
-        <p className="text-lg text-[#949494]">No notes found</p>
-        )}
+        
 
       </section>
     </div>
