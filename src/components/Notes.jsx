@@ -3,18 +3,6 @@ import NoteCard from "./NoteCard.jsx"
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 const API_URL = import.meta.env.VITE_API_URL
 
-const startingNotes = [
-  {
-    id: 1,
-    title: 'Review map and filter',
-    body: 'Redo the TodoMVC steps without looking at the guide.',
-  },
-  {
-    id: 2,
-    title: 'Prepare for the quiz',
-    body: 'Practice writing one handler for many inputs.',
-  },
-]
 
 function Notes() {
 
@@ -82,29 +70,51 @@ function Notes() {
     setForm({ ...form, [name]: value })
     }
 
-    function handleSubmit(event) {
-    event.preventDefault()
+    async function handleSubmit(e) {
+        e.preventDefault()
 
-    const title = form.title.trim()
-    const body = form.body.trim()
+        const title = form.title.trim()
+        const body = form.body.trim()
 
-    if (title === '' || body === '') return
+        if (title === '' || body === '') return
+        
 
-    const newNote = {
-        id: Date.now(),
-        title,
-        body,
+        try {
+        const res = await fetch(API_URL + '/notes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, body }),
+        })
+        if (!res.ok) {
+            throw new Error('The server answered ' + res.status)
+        }
+        const newNote = await res.json()
+        setNotes([...notes, newNote])
+        setForm({ title: '', body: '' })
+        titleRef.current.focus()
+        } catch (err) {
+        setError(err.message)
+        }
     }
 
-    setNotes([...notes, newNote])
-    setForm({ title: '', body: '' })
-    titleRef.current.focus()
-    }
 
+    const handleDelete = useCallback(async (id) => {
+        try {
+            const res = await fetch(`${API_URL}/notes/${id}`, {
+            method: 'DELETE',
+            })
 
-    const handleDelete = useCallback((id) => {
-        setNotes(notes.filter((note) => note.id !== id))
-    }, [notes])
+            if (!res.ok) {
+            throw new Error('The server answered ' + res.status)
+            }
+
+            setNotes((currentNotes) =>
+            currentNotes.filter((note) => note.id !== id)
+            )
+        } catch (err) {
+            setError(err.message)
+        }
+    }, [])
 
   return (
 
